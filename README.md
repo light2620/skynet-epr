@@ -1,36 +1,252 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ✈️ Skynet EPR — Electronic Performance Records System
 
-## Getting Started
+Skynet EPR is a **role-based performance evaluation system** inspired by aviation training workflows.  
+It allows **Admins**, **Instructors**, and **Students** to manage and view **Electronic Progress & Performance Records (EPRs)** through clean, dashboard-driven interfaces.
 
-First, run the development server:
+This project was built as part of a **Full-Stack / Backend Intern Technical Assessment**.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## 🚀 What This Project Demonstrates
+
+- Strong **PostgreSQL + SQL fundamentals**
+- Clean **REST API design**
+- **Role-Based Access Control (RBAC)** without full authentication complexity
+- Scalable **Next.js App Router** architecture
+- Dashboard-style **real-world UX**
+- Clear separation of concerns (API, state, UI)
+
+---
+
+## ✅ Features Implemented
+
+### Level 1 — Core (Required)
+
+- PostgreSQL schema:
+  - `users`
+  - `courses`
+  - `enrollments`
+  - `epr_records`
+- REST APIs:
+  - People directory
+  - EPR list & detail
+  - Create & update EPR
+- Clean web UI using Tailwind CSS
+- Admin can view all users and EPRs
+
+---
+
+### Level 2 — Advanced (Implemented)
+
+#### 🔐 Role-Based UX (Option B)
+
+- Admin / Instructor / Student dashboards
+- Role-specific sidebar navigation
+- Backend RBAC enforcement (403 on invalid access)
+- Single reusable Sidebar driven by configuration
+
+#### 📊 Performance Snapshot & Analytics (Option A)
+
+- Average ratings:
+  - Overall
+  - Technical
+  - Non-Technical
+- Total EPR count
+- Recent performance trend
+
+#### 🧩 Advanced UX & Product Features
+
+- Admin Users page with filtering & search
+- User Detail Drawer:
+  - Snapshot
+  - EPR list
+- Reusable EPR modal:
+  - Create EPR
+  - Edit EPR
+- Polished Student & Instructor dashboards
+- Read-only student experience
+- Instructor-focused evaluation workflow
+
+---
+
+## 🧰 Tech Stack
+
+### Frontend
+- Next.js 14 (App Router)
+- React + TypeScript
+- Tailwind CSS
+- Redux Toolkit
+- React Icons
+
+### Backend
+- Next.js API Routes
+- PostgreSQL
+- Raw SQL (no ORM)
+
+---
+
+## 📂 High-Level Project Structure
+
+```
+app/
+ ├── admin/
+ │   ├── dashboard/
+ │   ├── users/
+ │   └── layout.tsx
+ ├── instructor/
+ │   ├── dashboard/
+ │   ├── students/
+ │   └── layout.tsx
+ ├── student/
+ │   ├── snapshot/
+ │   ├── eprs/
+ │   └── layout.tsx
+ └── api/
+     ├── epr/
+     ├── admin/
+     ├── instructor/
+     └── people/
+
+components/
+ ├── layout/
+ ├── dashboard/
+ ├── admin/
+ └── epr/
+
+lib/
+ ├── navigation.ts
+ ├── api.ts
+ └── session.client.ts
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🗄️ Database Setup (PostgreSQL)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1️⃣ Create Database
 
-## Learn More
+```bash
+createdb skynet_epr
+```
 
-To learn more about Next.js, take a look at the following resources:
+### 2️⃣ Run Migrations
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+psql skynet_epr < migrations/001_init.sql
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 3️⃣ (Optional) Seed Data
 
-## Deploy on Vercel
+```bash
+psql skynet_epr < migrations/002_seed.sql
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## ⚙️ Environment Variables
+
+Create a `.env.local` file:
+
+```env
+DATABASE_URL=postgresql://<username>@localhost:5432/skynet_epr
+```
+
+---
+
+## 🧪 Mock Session (Important)
+
+Authentication is intentionally **mocked** to demonstrate **RBAC logic** without introducing JWT / OAuth complexity.
+
+### 📁 `src/lib/session.client.ts`
+
+```ts
+export const mockSession = {
+  role: "admin", // "admin" | "instructor" | "student"
+  userId: "",    // ⬅️ PASTE USER ID HERE
+};
+```
+
+---
+
+### 🔁 Testing Different Roles
+
+#### 👑 Admin
+```ts
+role: "admin"
+userId: "f0b2cffc-ceef-44f2-8fdf-660fe6275adf"
+```
+
+#### 🧑‍✈️ Instructor
+```ts
+role: "instructor"
+userId: "9f1df1dd-ee9e-43f2-8e24-4d763534bf2e"
+```
+
+#### 🎓 Student
+```ts
+role: "student"
+userId: "68936cf9-5b23-429a-aa59-12b3c5add9f9"
+```
+
+Backend APIs validate access using request headers:
+```
+x-user-id
+x-user-role
+```
+
+---
+
+## ▶️ Running the Application
+
+```bash
+npm install
+npm run dev
+```
+
+Application runs at:
+
+```
+http://localhost:3000
+```
+
+---
+
+## 🔗 Key Routes
+
+| Role | Route |
+|----|------|
+Admin Dashboard | `/admin/dashboard` |
+Admin Users | `/admin/users` |
+Instructor Dashboard | `/instructor/dashboard` |
+Instructor Students | `/instructor/students` |
+Student Snapshot | `/student/snapshot` |
+Student EPRs | `/student/eprs` |
+
+---
+
+## 🔐 Access Control Summary
+
+| Role | Capabilities |
+|---|---|
+Admin | Full access |
+Instructor | Create & edit student EPRs |
+Student | Read-only access to own data |
+
+RBAC is enforced **server-side**:
+- Students cannot access others’ data
+- Students cannot create or edit EPRs
+- Admin & Instructor permissions are validated on every request
+
+---
+
+## 🧠 Key Design Decisions
+
+- **Raw SQL** used intentionally to demonstrate DB fundamentals
+- Role-based navigation driven by configuration, not conditionals
+- Single reusable Sidebar for all roles
+- EPR modal implemented as a pure controlled component
+- Drawer-based UX avoids unnecessary page navigation
+
+---
+
+
